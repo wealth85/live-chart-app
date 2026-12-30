@@ -77,101 +77,38 @@
     <button class="rng-btn" onclick="changeRange('60M', this)">5Y</button>
   </div>
   <div id="tv_chart"></div>
-
   <script>
-    let currentSymbol = "OANDA:XAUUSD";
-    let currentInterval = "60";
-    let currentRange = null;
-    let tvReady = false;
-
+    let currentSymbol = "OANDA:XAUUSD", currentInterval = "60", currentRange = null, tvReady = false;
     const WATCHLIST = {
-      COMMODITY: [
-        { name: "XAU/USD", sym: "OANDA:XAUUSD" }, { name: "XAG/USD", sym: "OANDA:XAGUSD" },
-        { name: "XAUT/USDT", sym: "BYBIT:XAUTUSDT" }, { name: "PAXG/USDT", sym: "BINANCE:PAXGUSDT" },
-        { name: "WTI OIL", sym: "TVC:USOIL" }, { name: "BRENT", sym: "TVC:UKOIL" },
-        { name: "COPPER", sym: "OANDA:XCUUSD" }, { name: "PLATINUM", sym: "OANDA:XPTUSD" }
-      ],
-      FOREX: [
-        { name: "EUR/USD", sym: "OANDA:EURUSD" }, { name: "USD/JPY", sym: "OANDA:USDJPY" },
-        { name: "GBP/USD", sym: "OANDA:GBPUSD" }, { name: "USD/CHF", sym: "OANDA:USDCHF" },
-        { name: "AUD/USD", sym: "OANDA:AUDUSD" }, { name: "USD/CAD", sym: "OANDA:USDCAD" },
-        { name: "NZD/USD", sym: "OANDA:NZDUSD" }, { name: "EUR/JPY", sym: "OANDA:EURJPY" },
-        { name: "GBP/JPY", sym: "OANDA:GBPJPY" }
-      ],
-      MACRO_ID: [
-        { name: "IHSG", sym: "IDX:COMPOSITE" }, { name: "BBCA", sym: "IDX:BBCA" },
-        { name: "BMRI", sym: "IDX:BMRI" }, { name: "US10Y", sym: "TVC:US10Y" },
-        { name: "DXY", sym: "TVC:DXY" }, { name: "USD/IDR", sym: "FX_IDC:USDIDR" }
-      ],
-      INDICES: [
-        { name: "S&P 500", sym: "SP:SPX" }, { name: "Nasdaq 100", sym: "NASDAQ:NDX" },
-        { name: "Dow Jones", sym: "DJ:DJI" }, { name: "Russell 2000", sym: "TVC:RUT" },
-        { name: "VIX", sym: "TVC:VIX" }, { name: "Nikkei 225", sym: "TVC:NI225" },
-        { name: "Hang Seng", sym: "HSI:HSI" }, { name: "DAX 40", sym: "XETR:DAX" }
-      ],
-      CRYPTO: [
-        { name: "BTC", sym: "BINANCE:BTCUSDT" }, { name: "ETH", sym: "BINANCE:ETHUSDT" },
-        { name: "SOL", sym: "BINANCE:SOLUSDT" }, { name: "BNB", sym: "BINANCE:BNBUSDT" },
-        { name: "XRP", sym: "BINANCE:XRPUSDT" }, { name: "ADA", sym: "BINANCE:ADAUSDT" },
-        { name: "AVAX", sym: "BINANCE:AVAXUSDT" }, { name: "DOGE", sym: "BINANCE:DOGEUSDT" },
-        { name: "LINK", sym: "BINANCE:LINKUSDT" }, { name: "TON", sym: "BINANCE:TONUSDT" }
-      ],
-      ETF: [
-        { name: "SPY", sym: "AMEX:SPY" }, { name: "QQQ", sym: "NASDAQ:QQQ" },
-        { name: "TLT", sym: "NASDAQ:TLT" }, { name: "GLD", sym: "AMEX:GLD" },
-        { name: "HYG", sym: "AMEX:HYG" }, { name: "IWM", sym: "AMEX:IWM" },
-        { name: "EEM", sym: "AMEX:EEM" }, { name: "IBIT", sym: "NASDAQ:IBIT" }
-      ],
-      US_STOCKS: [
-        { name: "NVDA", sym: "NASDAQ:NVDA" }, { name: "AAPL", sym: "NASDAQ:AAPL" },
-        { name: "MSFT", sym: "NASDAQ:MSFT" }, { name: "AMZN", sym: "NASDAQ:AMZN" },
-        { name: "GOOGL", sym: "NASDAQ:GOOGL" }, { name: "META", sym: "NASDAQ:META" },
-        { name: "TSLA", sym: "NASDAQ:TSLA" }, { name: "AMD", sym: "NASDAQ:AMD" },
-        { name: "MSTR", sym: "NASDAQ:MSTR" }, { name: "COIN", sym: "NASDAQ:COIN" }
-      ]
+      COMMODITY: [{ name: "XAU/USD", sym: "OANDA:XAUUSD" }, { name: "XAG/USD", sym: "OANDA:XAGUSD" }, { name: "XAUT/USDT", sym: "BYBIT:XAUTUSDT" }, { name: "PAXG/USDT", sym: "BINANCE:PAXGUSDT" }, { name: "WTI OIL", sym: "TVC:USOIL" }, { name: "BRENT", sym: "TVC:UKOIL" }, { name: "COPPER", sym: "OANDA:XCUUSD" }, { name: "PLATINUM", sym: "OANDA:XPTUSD" }],
+      FOREX: [{ name: "EUR/USD", sym: "OANDA:EURUSD" }, { name: "USD/JPY", sym: "OANDA:USDJPY" }, { name: "GBP/USD", sym: "OANDA:GBPUSD" }, { name: "USD/CHF", sym: "OANDA:USDCHF" }, { name: "AUD/USD", sym: "OANDA:AUDUSD" }, { name: "USD/CAD", sym: "OANDA:USDCAD" }, { name: "NZD/USD", sym: "OANDA:NZDUSD" }, { name: "EUR/JPY", sym: "OANDA:EURJPY" }, { name: "GBP/JPY", sym: "OANDA:GBPJPY" }],
+      MACRO_ID: [{ name: "IHSG", sym: "IDX:COMPOSITE" }, { name: "BBCA", sym: "IDX:BBCA" }, { name: "BMRI", sym: "IDX:BMRI" }, { name: "US10Y", sym: "TVC:US10Y" }, { name: "DXY", sym: "TVC:DXY" }, { name: "USD/IDR", sym: "FX_IDC:USDIDR" }],
+      INDICES: [{ name: "S&P 500", sym: "SP:SPX" }, { name: "Nasdaq 100", sym: "NASDAQ:NDX" }, { name: "Dow Jones", sym: "DJ:DJI" }, { name: "Russell 2000", sym: "TVC:RUT" }, { name: "VIX", sym: "TVC:VIX" }, { name: "Nikkei 225", sym: "TVC:NI225" }, { name: "Hang Seng", sym: "HSI:HSI" }, { name: "DAX 40", sym: "XETR:DAX" }],
+      CRYPTO: [{ name: "BTC", sym: "BINANCE:BTCUSDT" }, { name: "ETH", sym: "BINANCE:ETHUSDT" }, { name: "SOL", sym: "BINANCE:SOLUSDT" }, { name: "BNB", sym: "BINANCE:BNBUSDT" }, { name: "XRP", sym: "BINANCE:XRPUSDT" }, { name: "ADA", sym: "BINANCE:ADAUSDT" }, { name: "AVAX", sym: "BINANCE:AVAXUSDT" }, { name: "DOGE", sym: "BINANCE:DOGEUSDT" }, { name: "LINK", sym: "BINANCE:LINKUSDT" }, { name: "TON", sym: "BINANCE:TONUSDT" }],
+      ETF: [{ name: "SPY", sym: "AMEX:SPY" }, { name: "QQQ", sym: "NASDAQ:QQQ" }, { name: "TLT", sym: "NASDAQ:TLT" }, { name: "GLD", sym: "AMEX:GLD" }, { name: "HYG", sym: "AMEX:HYG" }, { name: "IWM", sym: "AMEX:IWM" }, { name: "EEM", sym: "AMEX:EEM" }, { name: "IBIT", sym: "NASDAQ:IBIT" }],
+      US_STOCKS: [{ name: "NVDA", sym: "NASDAQ:NVDA" }, { name: "AAPL", sym: "NASDAQ:AAPL" }, { name: "MSFT", sym: "NASDAQ:MSFT" }, { name: "AMZN", sym: "NASDAQ:AMZN" }, { name: "GOOGL", sym: "NASDAQ:GOOGL" }, { name: "META", sym: "NASDAQ:META" }, { name: "TSLA", sym: "NASDAQ:TSLA" }, { name: "AMD", sym: "NASDAQ:AMD" }, { name: "MSTR", sym: "NASDAQ:MSTR" }, { name: "COIN", sym: "NASDAQ:COIN" }]
     };
-
     function loadScript(src, cb) {
-      var s = document.createElement('script');
-      s.src = src;
-      s.async = true;
-      if (cb) s.onload = cb;
-      document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = src; s.async = true;
+      if (cb) s.onload = cb; document.head.appendChild(s);
     }
-
     loadScript(['https://telegram', '.org/js/telegram-web-app.js'].join(''), function() {
-      if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.ready();
-        window.Telegram.WebApp.expand();
-      }
+      if (window.Telegram && window.Telegram.WebApp) { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); }
     });
-
     function renderChart(symbol, interval, range) {
-      currentSymbol = symbol;
-      currentInterval = interval;
-      currentRange = range || null;
+      currentSymbol = symbol; currentInterval = interval; currentRange = range || null;
       if (!tvReady || typeof TradingView === "undefined") return;
-
-      const container = document.getElementById("tv_chart");
-      container.innerHTML = "";
-
-      const config = {
-        autosize: true,
-        symbol: symbol,
-        interval: interval,
-        timezone: "Asia/Jakarta",
-        theme: "dark",
-        style: "1",
-        locale: "id",
-        toolbar_bg: "#161a1e",
-        enable_publishing: false,
-        hide_side_toolbar: true,
-        allow_symbol_change: true,
-        save_image: false,
-        studies: ["MASimple@tv-basicstudies", "RSI@tv-basicstudies"],
-        container_id: "tv_chart"
-      };
+      document.getElementById("tv_chart").innerHTML = "";
+      const config = { autosize: true, symbol: symbol, interval: interval, timezone: "Asia/Jakarta", theme: "dark", style: "1", locale: "id", toolbar_bg: "#161a1e", enable_publishing: false, hide_side_toolbar: true, allow_symbol_change: true, save_image: false, studies: ["MASimple@tv-basicstudies", "RSI@tv-basicstudies"], container_id: "tv_chart" };
       if (currentRange) config.range = currentRange;
       new TradingView.widget(config);
     }
-
+    function selectCategory(catKey, btnEl) {
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      const symBar = document.getElementById("symbolBar"); symBar.innerHTML = "";
+      WATCHLIST[catKey].forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "sym-btn" + (idx === 0 ? " active" : "");
+        btn.innerText = item.name;
+        btn.onclick = function() {
