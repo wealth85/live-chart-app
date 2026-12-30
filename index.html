@@ -8,39 +8,45 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background-color: #0b0e11; color: #eaecef; font-family: -apple-system, BlinkMacSystemFont, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     
-    /* Baris 1: Pencarian Bebas (All US Stocks, ETF, IDX, dll) & Tab Kategori */
-    .top-bar { display: flex; gap: 6px; padding: 6px 8px; background: #12161c; border-bottom: 1px solid #2b3139; align-items: center; }
+    /* Baris 1: Pencarian Bebas */
+    .top-bar { display: flex; gap: 6px; padding: 5px 8px; background: #12161c; border-bottom: 1px solid #2b3139; align-items: center; }
     .search-box { display: flex; flex: 1; background: #1e2329; border-radius: 6px; border: 1px solid #2b3139; overflow: hidden; }
-    .search-box input { width: 100%; background: transparent; border: none; color: #eaecef; padding: 6px 8px; font-size: 12px; outline: none; }
+    .search-box input { width: 100%; background: transparent; border: none; color: #eaecef; padding: 5px 8px; font-size: 12px; outline: none; }
     .search-box button { background: #fcd535; color: #0b0e11; border: none; padding: 0 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
     /* Baris 2: Tab Kategori Kelas Aset */
-    .cat-bar { display: flex; gap: 4px; padding: 6px 8px; background: #161a1e; overflow-x: auto; border-bottom: 1px solid #2b3139; }
+    .cat-bar { display: flex; gap: 4px; padding: 5px 8px; background: #161a1e; overflow-x: auto; border-bottom: 1px solid #2b3139; }
     .cat-btn { background: transparent; color: #848e9c; border: 1px solid #2b3139; padding: 4px 10px; border-radius: 14px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .cat-btn.active { background: #2b3139; color: #fcd535; border-color: #fcd535; }
 
     /* Baris 3: Daftar Instrumen per Kategori */
-    .symbol-bar { display: flex; gap: 6px; padding: 6px 8px; background: #0b0e11; overflow-x: auto; border-bottom: 1px solid #2b3139; }
-    .sym-btn { background: #1e2329; color: #eaecef; border: none; padding: 5px 10px; border-radius: 5px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .symbol-bar { display: flex; gap: 5px; padding: 5px 8px; background: #0b0e11; overflow-x: auto; border-bottom: 1px solid #2b3139; }
+    .sym-btn { background: #1e2329; color: #eaecef; border: none; padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .sym-btn.active { background: #fcd535; color: #0b0e11; }
+
+    /* Baris 4: Tombol Cepat Timeframe (1m s/d H4 + Daily/Weekly) */
+    .tf-bar { display: flex; gap: 4px; padding: 4px 8px; background: #12161c; overflow-x: auto; border-bottom: 1px solid #2b3139; align-items: center; }
+    .tf-label { color: #848e9c; font-size: 10px; font-weight: 700; margin-right: 4px; }
+    .tf-btn { background: #1e2329; color: #b7bdc6; border: 1px solid transparent; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .tf-btn.active { background: #2b3139; color: #00e5ff; border-color: #00e5ff; }
 
     #tv_chart { flex: 1; width: 100%; }
   </style>
 </head>
 <body>
 
-  <!-- Baris 1: Pencarian Bebas All US Stocks / ETF / Indo -->
+  <!-- Baris 1: Pencarian Bebas -->
   <div class="top-bar">
     <div class="search-box">
-      <input type="text" id="customSymbol" placeholder="Cari Ticker (misal: NVDA, SPY, IDX:BBCA, EURUSD)..." onkeypress="if(event.key==='Enter') searchCustom()" />
+      <input type="text" id="customSymbol" placeholder="Cari Ticker (misal: OANDA:EURUSD, NVDA, IDX:BBCA)..." onkeypress="if(event.key==='Enter') searchCustom()" />
       <button onclick="searchCustom()">CARI</button>
     </div>
   </div>
 
   <!-- Baris 2: Pilihan Kategori -->
   <div class="cat-bar" id="catBar">
-    <button class="cat-btn active" onclick="selectCategory('MACRO_ID', this)">Makro & IDX</button>
-    <button class="cat-btn" onclick="selectCategory('FOREX', this)">Major Pairs</button>
+    <button class="cat-btn active" onclick="selectCategory('FOREX', this)">Major Pairs</button>
+    <button class="cat-btn" onclick="selectCategory('MACRO_ID', this)">Makro & IDX</button>
     <button class="cat-btn" onclick="selectCategory('INDICES', this)">Indices</button>
     <button class="cat-btn" onclick="selectCategory('CRYPTO', this)">Top 10 Crypto</button>
     <button class="cat-btn" onclick="selectCategory('ETF', this)">Global ETFs</button>
@@ -50,21 +56,28 @@
   <!-- Baris 3: Tombol Ticker Dinamis -->
   <div class="symbol-bar" id="symbolBar"></div>
 
+  <!-- Baris 4: Tombol Timeframe 1m sampai H4 + 1D/1W -->
+  <div class="tf-bar" id="tfBar">
+    <span class="tf-label">TF:</span>
+    <button class="tf-btn" onclick="changeTF('1', this)">1m</button>
+    <button class="tf-btn" onclick="changeTF('5', this)">5m</button>
+    <button class="tf-btn" onclick="changeTF('15', this)">15m</button>
+    <button class="tf-btn" onclick="changeTF('30', this)">30m</button>
+    <button class="tf-btn active" onclick="changeTF('60', this)">H1</button>
+    <button class="tf-btn" onclick="changeTF('120', this)">H2</button>
+    <button class="tf-btn" onclick="changeTF('240', this)">H4</button>
+    <button class="tf-btn" onclick="changeTF('D', this)">1D</button>
+    <button class="tf-btn" onclick="changeTF('W', this)">1W</button>
+  </div>
+
   <!-- Area Grafik Utama -->
   <div id="tv_chart"></div>
 
   <script>
+    let currentSymbol = "OANDA:EURUSD";
+    let currentInterval = "60";
+
     const WATCHLIST = {
-      MACRO_ID: [
-        { name: "IHSG", sym: "IDX:COMPOSITE" },
-        { name: "BBCA", sym: "IDX:BBCA" },
-        { name: "BMRI", sym: "IDX:BMRI" },
-        { name: "GOLD", sym: "OANDA:XAUUSD" },
-        { name: "OIL (WTI)", sym: "TVC:USOIL" },
-        { name: "US 10Y", sym: "TVC:US10Y" },
-        { name: "DXY", sym: "TVC:DXY" },
-        { name: "USD/IDR", sym: "FX_IDC:USDIDR" }
-      ],
       FOREX: [
         { name: "EUR/USD", sym: "OANDA:EURUSD" },
         { name: "USD/JPY", sym: "OANDA:USDJPY" },
@@ -76,7 +89,15 @@
         { name: "EUR/JPY", sym: "OANDA:EURJPY" },
         { name: "GBP/JPY", sym: "OANDA:GBPJPY" }
       ],
-
+      MACRO_ID: [
+        { name: "IHSG", sym: "IDX:COMPOSITE" },
+        { name: "BBCA", sym: "IDX:BBCA" },
+        { name: "BMRI", sym: "IDX:BMRI" },
+        { name: "GOLD", sym: "OANDA:XAUUSD" },
+        { name: "OIL (WTI)", sym: "TVC:USOIL" },
+        { name: "US 10Y", sym: "TVC:US10Y" },
+        { name: "DXY", sym: "TVC:DXY" },
+        { name: "USD/IDR", sym: "FX_IDC:USDIDR" }
       ],
       INDICES: [
         { name: "S&P 500", sym: "SP:SPX" },
@@ -139,12 +160,14 @@
       }
     });
 
-    function renderChart(symbol) {
+    function renderChart(symbol, interval) {
+      currentSymbol = symbol;
+      currentInterval = interval;
       document.getElementById("tv_chart").innerHTML = "";
       new TradingView.widget({
         autosize: true,
         symbol: symbol,
-        interval: "60",
+        interval: interval,
         timezone: "Asia/Jakarta",
         theme: "dark",
         style: "1",
@@ -172,25 +195,29 @@
         btn.onclick = function() {
           document.querySelectorAll(".sym-btn").forEach(s => s.classList.remove("active"));
           btn.classList.add("active");
-          renderChart(item.sym);
+          renderChart(item.sym, currentInterval);
         };
         symBar.appendChild(btn);
       });
 
-      renderChart(WATCHLIST[catKey][0].sym);
+      renderChart(WATCHLIST[catKey][0].sym, currentInterval);
+    }
+
+    function changeTF(tf, btnEl) {
+      document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderChart(currentSymbol, tf);
     }
 
     function searchCustom() {
       const val = document.getElementById("customSymbol").value.trim().toUpperCase();
       if (!val) return;
       document.querySelectorAll(".sym-btn").forEach(s => s.classList.remove("active"));
-      renderChart(val);
+      renderChart(val, currentInterval);
     }
 
     var tvSrc = ['https://s3.tradingview', '.com/tv.js'].join('');
     loadScript(tvSrc, function() {
-      selectCategory("MACRO_ID", document.querySelector(".cat-btn"));
+      selectCategory("FOREX", document.querySelector(".cat-btn"));
     });
   </script>
-</body>
-</html>
