@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Institutional Live Terminal</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #0b0e11; color: #eaecef; font-family: -apple-system, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { background: #0b0e11; color: #eaecef; font-family: -apple-system, BlinkMacSystemFont, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     .top-bar { display: flex; padding: 5px 8px; background: #12161c; border-bottom: 1px solid #2b3139; }
     .search-box { display: flex; flex: 1; background: #1e2329; border-radius: 6px; border: 1px solid #2b3139; overflow: hidden; }
     .search-box input { width: 100%; background: transparent; border: none; color: #eaecef; padding: 5px 8px; font-size: 12px; outline: none; }
-    .search-box button { background: #fcd535; color: #0b0e11; border: none; padding: 0 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .bar { display: flex; gap: 5px; padding: 5px 8px; overflow-x: auto; border-bottom: 1px solid #2b3139; align-items: center; }
+    .search-box button { background: #fcd535; color: #0b0e11; border: none; padding: 0 12px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .bar { display: flex; gap: 5px; padding: 5px 8px; overflow-x: auto; border-bottom: 1px solid #2b3139; align-items: center; scrollbar-width: none; }
+    .bar::-webkit-scrollbar { display: none; }
     .cat-bar { background: #161a1e; }
     .sym-bar { background: #0b0e11; }
     .tf-bar { background: #12161c; }
@@ -21,11 +22,11 @@
     .sym-btn.active { background: #fcd535; color: #0b0e11; }
     .tf-btn { background: #1e2329; color: #b7bdc6; border: 1px solid transparent; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .tf-btn.active { background: #2b3139; color: #00e5ff; border-color: #00e5ff; }
-    .sec-btn { color: #ff6d00; }
+    .sec-btn { color: #ff8f00; }
     .rng-btn { background: #1e2329; color: #f0b90b; border: 1px solid #3c3219; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .rng-btn.active { background: #fcd535; color: #0b0e11; border-color: #fcd535; }
     .divider { width: 1px; height: 14px; background: #2b3139; flex-shrink: 0; }
-    #tv_chart { flex: 1; width: 100%; }
+    #tv_chart { flex: 1; width: 100%; background: #0b0e11; }
   </style>
 </head>
 <body>
@@ -81,6 +82,7 @@
     let currentSymbol = "OANDA:XAUUSD";
     let currentInterval = "60";
     let currentRange = null;
+    let tvReady = false;
 
     const WATCHLIST = {
       COMMODITY: [
@@ -132,6 +134,7 @@
     function loadScript(src, cb) {
       var s = document.createElement('script');
       s.src = src;
+      s.async = true;
       if (cb) s.onload = cb;
       document.head.appendChild(s);
     }
@@ -147,7 +150,11 @@
       currentSymbol = symbol;
       currentInterval = interval;
       currentRange = range || null;
-      document.getElementById("tv_chart").innerHTML = "";
+      if (!tvReady || typeof TradingView === "undefined") return;
+
+      const container = document.getElementById("tv_chart");
+      container.innerHTML = "";
+
       const config = {
         autosize: true,
         symbol: symbol,
@@ -160,6 +167,7 @@
         enable_publishing: false,
         hide_side_toolbar: true,
         allow_symbol_change: true,
+        save_image: false,
         studies: ["MASimple@tv-basicstudies", "RSI@tv-basicstudies"],
         container_id: "tv_chart"
       };
@@ -167,10 +175,3 @@
       new TradingView.widget(config);
     }
 
-    function selectCategory(catKey, btnEl) {
-      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      const symBar = document.getElementById("symbolBar");
-      symBar.innerHTML = "";
-      WATCHLIST[catKey].forEach((item, idx) => {
-        const btn = document.createElement("button");
