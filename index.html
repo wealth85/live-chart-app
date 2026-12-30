@@ -3,48 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Institutional Multi-Asset Live Terminal</title>
+  <title>Institutional Live Terminal</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background-color: #0b0e11; color: #eaecef; font-family: -apple-system, BlinkMacSystemFont, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    
-    /* Baris 1: Pencarian Bebas */
-    .top-bar { display: flex; gap: 6px; padding: 5px 8px; background: #12161c; border-bottom: 1px solid #2b3139; align-items: center; }
+    body { background: #0b0e11; color: #eaecef; font-family: -apple-system, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    .top-bar { display: flex; padding: 5px 8px; background: #12161c; border-bottom: 1px solid #2b3139; }
     .search-box { display: flex; flex: 1; background: #1e2329; border-radius: 6px; border: 1px solid #2b3139; overflow: hidden; }
     .search-box input { width: 100%; background: transparent; border: none; color: #eaecef; padding: 5px 8px; font-size: 12px; outline: none; }
     .search-box button { background: #fcd535; color: #0b0e11; border: none; padding: 0 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
-
-    /* Baris 2: Tab Kategori Kelas Aset */
-    .cat-bar { display: flex; gap: 4px; padding: 5px 8px; background: #161a1e; overflow-x: auto; border-bottom: 1px solid #2b3139; }
+    .bar { display: flex; gap: 5px; padding: 5px 8px; overflow-x: auto; border-bottom: 1px solid #2b3139; align-items: center; }
+    .cat-bar { background: #161a1e; }
+    .sym-bar { background: #0b0e11; }
+    .tf-bar { background: #12161c; }
     .cat-btn { background: transparent; color: #848e9c; border: 1px solid #2b3139; padding: 4px 10px; border-radius: 14px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .cat-btn.active { background: #2b3139; color: #fcd535; border-color: #fcd535; }
-
-    /* Baris 3: Daftar Instrumen per Kategori */
-    .symbol-bar { display: flex; gap: 5px; padding: 5px 8px; background: #0b0e11; overflow-x: auto; border-bottom: 1px solid #2b3139; }
     .sym-btn { background: #1e2329; color: #eaecef; border: none; padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .sym-btn.active { background: #fcd535; color: #0b0e11; }
-
-    /* Baris 4: Tombol Cepat Timeframe (1m s/d H4 + Daily/Weekly) */
-    .tf-bar { display: flex; gap: 4px; padding: 4px 8px; background: #12161c; overflow-x: auto; border-bottom: 1px solid #2b3139; align-items: center; }
-    .tf-label { color: #848e9c; font-size: 10px; font-weight: 700; margin-right: 4px; }
     .tf-btn { background: #1e2329; color: #b7bdc6; border: 1px solid transparent; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .tf-btn.active { background: #2b3139; color: #00e5ff; border-color: #00e5ff; }
-
     #tv_chart { flex: 1; width: 100%; }
   </style>
 </head>
 <body>
-
-  <!-- Baris 1: Pencarian Bebas -->
   <div class="top-bar">
     <div class="search-box">
-      <input type="text" id="customSymbol" placeholder="Cari Ticker (misal: OANDA:EURUSD, NVDA, IDX:BBCA)..." onkeypress="if(event.key==='Enter') searchCustom()" />
+      <input type="text" id="customSymbol" placeholder="Cari Ticker (OANDA:EURUSD, NVDA, IDX:BBCA)..." onkeypress="if(event.key==='Enter') searchCustom()" />
       <button onclick="searchCustom()">CARI</button>
     </div>
   </div>
-
-  <!-- Baris 2: Pilihan Kategori -->
-  <div class="cat-bar" id="catBar">
+  <div class="bar cat-bar" id="catBar">
     <button class="cat-btn active" onclick="selectCategory('FOREX', this)">Major Pairs</button>
     <button class="cat-btn" onclick="selectCategory('MACRO_ID', this)">Makro & IDX</button>
     <button class="cat-btn" onclick="selectCategory('INDICES', this)">Indices</button>
@@ -52,25 +39,22 @@
     <button class="cat-btn" onclick="selectCategory('ETF', this)">Global ETFs</button>
     <button class="cat-btn" onclick="selectCategory('US_STOCKS', this)">US Mega-Cap</button>
   </div>
-
-  <!-- Baris 3: Tombol Ticker Dinamis -->
-  <div class="symbol-bar" id="symbolBar"></div>
-
-  <!-- Baris 4: Tombol Timeframe 1m sampai H4 + 1D/1W -->
-  <div class="tf-bar" id="tfBar">
-    <span class="tf-label">TF:</span>
+  <div class="bar sym-bar" id="symbolBar"></div>
+  <div class="bar tf-bar" id="tfBar">
     <button class="tf-btn" onclick="changeTF('1', this)">1m</button>
+    <button class="tf-btn" onclick="changeTF('3', this)">3m</button>
     <button class="tf-btn" onclick="changeTF('5', this)">5m</button>
     <button class="tf-btn" onclick="changeTF('15', this)">15m</button>
     <button class="tf-btn" onclick="changeTF('30', this)">30m</button>
-    <button class="tf-btn active" onclick="changeTF('60', this)">H1</button>
-    <button class="tf-btn" onclick="changeTF('120', this)">H2</button>
-    <button class="tf-btn" onclick="changeTF('240', this)">H4</button>
+    <button class="tf-btn" onclick="changeTF('45', this)">45m</button>
+    <button class="tf-btn active" onclick="changeTF('60', this)">1H</button>
+    <button class="tf-btn" onclick="changeTF('120', this)">2H</button>
+    <button class="tf-btn" onclick="changeTF('180', this)">3H</button>
+    <button class="tf-btn" onclick="changeTF('240', this)">4H</button>
     <button class="tf-btn" onclick="changeTF('D', this)">1D</button>
     <button class="tf-btn" onclick="changeTF('W', this)">1W</button>
+    <button class="tf-btn" onclick="changeTF('M', this)">1M</button>
   </div>
-
-  <!-- Area Grafik Utama -->
   <div id="tv_chart"></div>
 
   <script>
@@ -79,81 +63,54 @@
 
     const WATCHLIST = {
       FOREX: [
-        { name: "EUR/USD", sym: "OANDA:EURUSD" },
-        { name: "USD/JPY", sym: "OANDA:USDJPY" },
-        { name: "GBP/USD", sym: "OANDA:GBPUSD" },
-        { name: "USD/CHF", sym: "OANDA:USDCHF" },
-        { name: "AUD/USD", sym: "OANDA:AUDUSD" },
-        { name: "USD/CAD", sym: "OANDA:USDCAD" },
-        { name: "NZD/USD", sym: "OANDA:NZDUSD" },
-        { name: "EUR/JPY", sym: "OANDA:EURJPY" },
+        { name: "EUR/USD", sym: "OANDA:EURUSD" }, { name: "USD/JPY", sym: "OANDA:USDJPY" },
+        { name: "GBP/USD", sym: "OANDA:GBPUSD" }, { name: "USD/CHF", sym: "OANDA:USDCHF" },
+        { name: "AUD/USD", sym: "OANDA:AUDUSD" }, { name: "USD/CAD", sym: "OANDA:USDCAD" },
+        { name: "NZD/USD", sym: "OANDA:NZDUSD" }, { name: "EUR/JPY", sym: "OANDA:EURJPY" },
         { name: "GBP/JPY", sym: "OANDA:GBPJPY" }
       ],
       MACRO_ID: [
-        { name: "IHSG", sym: "IDX:COMPOSITE" },
-        { name: "BBCA", sym: "IDX:BBCA" },
-        { name: "BMRI", sym: "IDX:BMRI" },
-        { name: "GOLD", sym: "OANDA:XAUUSD" },
-        { name: "OIL (WTI)", sym: "TVC:USOIL" },
-        { name: "US 10Y", sym: "TVC:US10Y" },
-        { name: "DXY", sym: "TVC:DXY" },
-        { name: "USD/IDR", sym: "FX_IDC:USDIDR" }
+        { name: "IHSG", sym: "IDX:COMPOSITE" }, { name: "BBCA", sym: "IDX:BBCA" },
+        { name: "BMRI", sym: "IDX:BMRI" }, { name: "GOLD", sym: "OANDA:XAUUSD" },
+        { name: "OIL", sym: "TVC:USOIL" }, { name: "US10Y", sym: "TVC:US10Y" },
+        { name: "DXY", sym: "TVC:DXY" }, { name: "USD/IDR", sym: "FX_IDC:USDIDR" }
       ],
       INDICES: [
-        { name: "S&P 500", sym: "SP:SPX" },
-        { name: "Nasdaq 100", sym: "NASDAQ:NDX" },
-        { name: "Dow Jones", sym: "DJ:DJI" },
-        { name: "Russell 2000", sym: "TVC:RUT" },
-        { name: "VIX", sym: "TVC:VIX" },
-        { name: "Nikkei 225", sym: "TVC:NI225" },
-        { name: "Hang Seng", sym: "HSI:HSI" },
-        { name: "DAX 40", sym: "XETR:DAX" }
+        { name: "S&P 500", sym: "SP:SPX" }, { name: "Nasdaq 100", sym: "NASDAQ:NDX" },
+        { name: "Dow Jones", sym: "DJ:DJI" }, { name: "Russell 2000", sym: "TVC:RUT" },
+        { name: "VIX", sym: "TVC:VIX" }, { name: "Nikkei 225", sym: "TVC:NI225" },
+        { name: "Hang Seng", sym: "HSI:HSI" }, { name: "DAX 40", sym: "XETR:DAX" }
       ],
       CRYPTO: [
-        { name: "BTC", sym: "BINANCE:BTCUSDT" },
-        { name: "ETH", sym: "BINANCE:ETHUSDT" },
-        { name: "SOL", sym: "BINANCE:SOLUSDT" },
-        { name: "BNB", sym: "BINANCE:BNBUSDT" },
-        { name: "XRP", sym: "BINANCE:XRPUSDT" },
-        { name: "ADA", sym: "BINANCE:ADAUSDT" },
-        { name: "AVAX", sym: "BINANCE:AVAXUSDT" },
-        { name: "DOGE", sym: "BINANCE:DOGEUSDT" },
-        { name: "LINK", sym: "BINANCE:LINKUSDT" },
-        { name: "TON", sym: "BINANCE:TONUSDT" }
+        { name: "BTC", sym: "BINANCE:BTCUSDT" }, { name: "ETH", sym: "BINANCE:ETHUSDT" },
+        { name: "SOL", sym: "BINANCE:SOLUSDT" }, { name: "BNB", sym: "BINANCE:BNBUSDT" },
+        { name: "XRP", sym: "BINANCE:XRPUSDT" }, { name: "ADA", sym: "BINANCE:ADAUSDT" },
+        { name: "AVAX", sym: "BINANCE:AVAXUSDT" }, { name: "DOGE", sym: "BINANCE:DOGEUSDT" },
+        { name: "LINK", sym: "BINANCE:LINKUSDT" }, { name: "TON", sym: "BINANCE:TONUSDT" }
       ],
       ETF: [
-        { name: "SPY (S&P500)", sym: "AMEX:SPY" },
-        { name: "QQQ (Tech)", sym: "NASDAQ:QQQ" },
-        { name: "TLT (20Y Bond)", sym: "NASDAQ:TLT" },
-        { name: "GLD (Gold)", sym: "AMEX:GLD" },
-        { name: "HYG (Junk Bond)", sym: "AMEX:HYG" },
-        { name: "IWM (SmallCap)", sym: "AMEX:IWM" },
-        { name: "EEM (Emerging)", sym: "AMEX:EEM" },
-        { name: "IBIT (BTC ETF)", sym: "NASDAQ:IBIT" }
+        { name: "SPY", sym: "AMEX:SPY" }, { name: "QQQ", sym: "NASDAQ:QQQ" },
+        { name: "TLT", sym: "NASDAQ:TLT" }, { name: "GLD", sym: "AMEX:GLD" },
+        { name: "HYG", sym: "AMEX:HYG" }, { name: "IWM", sym: "AMEX:IWM" },
+        { name: "EEM", sym: "AMEX:EEM" }, { name: "IBIT", sym: "NASDAQ:IBIT" }
       ],
       US_STOCKS: [
-        { name: "NVDA", sym: "NASDAQ:NVDA" },
-        { name: "AAPL", sym: "NASDAQ:AAPL" },
-        { name: "MSFT", sym: "NASDAQ:MSFT" },
-        { name: "AMZN", sym: "NASDAQ:AMZN" },
-        { name: "GOOGL", sym: "NASDAQ:GOOGL" },
-        { name: "META", sym: "NASDAQ:META" },
-        { name: "TSLA", sym: "NASDAQ:TSLA" },
-        { name: "AMD", sym: "NASDAQ:AMD" },
-        { name: "MSTR", sym: "NASDAQ:MSTR" },
-        { name: "COIN", sym: "NASDAQ:COIN" }
+        { name: "NVDA", sym: "NASDAQ:NVDA" }, { name: "AAPL", sym: "NASDAQ:AAPL" },
+        { name: "MSFT", sym: "NASDAQ:MSFT" }, { name: "AMZN", sym: "NASDAQ:AMZN" },
+        { name: "GOOGL", sym: "NASDAQ:GOOGL" }, { name: "META", sym: "NASDAQ:META" },
+        { name: "TSLA", sym: "NASDAQ:TSLA" }, { name: "AMD", sym: "NASDAQ:AMD" },
+        { name: "MSTR", sym: "NASDAQ:MSTR" }, { name: "COIN", sym: "NASDAQ:COIN" }
       ]
     };
 
-    function loadScript(src, callback) {
+    function loadScript(src, cb) {
       var s = document.createElement('script');
       s.src = src;
-      if (callback) s.onload = callback;
+      if (cb) s.onload = cb;
       document.head.appendChild(s);
     }
 
-    var tgSrc = ['https://telegram', '.org/js/telegram-web-app.js'].join('');
-    loadScript(tgSrc, function() {
+    loadScript(['https://telegram', '.org/js/telegram-web-app.js'].join(''), function() {
       if (window.Telegram && window.Telegram.WebApp) {
         window.Telegram.WebApp.ready();
         window.Telegram.WebApp.expand();
@@ -184,13 +141,11 @@
     function selectCategory(catKey, btnEl) {
       document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
-
       const symBar = document.getElementById("symbolBar");
       symBar.innerHTML = "";
-
-      WATCHLIST[catKey].forEach((item, index) => {
+      WATCHLIST[catKey].forEach((item, idx) => {
         const btn = document.createElement("button");
-        btn.className = "sym-btn" + (index === 0 ? " active" : "");
+        btn.className = "sym-btn" + (idx === 0 ? " active" : "");
         btn.innerText = item.name;
         btn.onclick = function() {
           document.querySelectorAll(".sym-btn").forEach(s => s.classList.remove("active"));
@@ -199,7 +154,6 @@
         };
         symBar.appendChild(btn);
       });
-
       renderChart(WATCHLIST[catKey][0].sym, currentInterval);
     }
 
@@ -216,8 +170,9 @@
       renderChart(val, currentInterval);
     }
 
-    var tvSrc = ['https://s3.tradingview', '.com/tv.js'].join('');
-    loadScript(tvSrc, function() {
+    loadScript(['https://s3.tradingview', '.com/tv.js'].join(''), function() {
       selectCategory("FOREX", document.querySelector(".cat-btn"));
     });
   </script>
+</body>
+</html>
