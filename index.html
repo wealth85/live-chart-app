@@ -21,18 +21,22 @@
     .sym-btn.active { background: #fcd535; color: #0b0e11; }
     .tf-btn { background: #1e2329; color: #b7bdc6; border: 1px solid transparent; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .tf-btn.active { background: #2b3139; color: #00e5ff; border-color: #00e5ff; }
+    .rng-btn { background: #1e2329; color: #f0b90b; border: 1px solid #3c3219; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .rng-btn.active { background: #fcd535; color: #0b0e11; border-color: #fcd535; }
+    .divider { width: 1px; height: 14px; background: #2b3139; flex-shrink: 0; }
     #tv_chart { flex: 1; width: 100%; }
   </style>
 </head>
 <body>
   <div class="top-bar">
     <div class="search-box">
-      <input type="text" id="customSymbol" placeholder="Cari Ticker (OANDA:EURUSD, NVDA, IDX:BBCA)..." onkeypress="if(event.key==='Enter') searchCustom()" />
+      <input type="text" id="customSymbol" placeholder="Cari Ticker (OANDA:XAUUSD, NVDA, IDX:BBCA)..." onkeypress="if(event.key==='Enter') searchCustom()" />
       <button onclick="searchCustom()">CARI</button>
     </div>
   </div>
   <div class="bar cat-bar" id="catBar">
-    <button class="cat-btn active" onclick="selectCategory('FOREX', this)">Major Pairs</button>
+    <button class="cat-btn active" onclick="selectCategory('COMMODITY', this)">Commodities</button>
+    <button class="cat-btn" onclick="selectCategory('FOREX', this)">Major Pairs</button>
     <button class="cat-btn" onclick="selectCategory('MACRO_ID', this)">Makro & IDX</button>
     <button class="cat-btn" onclick="selectCategory('INDICES', this)">Indices</button>
     <button class="cat-btn" onclick="selectCategory('CRYPTO', this)">Top 10 Crypto</button>
@@ -54,14 +58,28 @@
     <button class="tf-btn" onclick="changeTF('D', this)">1D</button>
     <button class="tf-btn" onclick="changeTF('W', this)">1W</button>
     <button class="tf-btn" onclick="changeTF('M', this)">1M</button>
+    <button class="tf-btn" onclick="changeTF('3M', this)">3M</button>
+    <button class="tf-btn" onclick="changeTF('6M', this)">6M</button>
+    <button class="tf-btn" onclick="changeTF('12M', this)">12M</button>
+    <div class="divider"></div>
+    <button class="rng-btn" onclick="changeRange('12M', this)">1Y</button>
+    <button class="rng-btn" onclick="changeRange('36M', this)">3Y</button>
+    <button class="rng-btn" onclick="changeRange('60M', this)">5Y</button>
   </div>
   <div id="tv_chart"></div>
 
   <script>
-    let currentSymbol = "OANDA:EURUSD";
+    let currentSymbol = "OANDA:XAUUSD";
     let currentInterval = "60";
+    let currentRange = null;
 
     const WATCHLIST = {
+      COMMODITY: [
+        { name: "XAU/USD", sym: "OANDA:XAUUSD" }, { name: "XAG/USD", sym: "OANDA:XAGUSD" },
+        { name: "XAUT/USDT", sym: "BYBIT:XAUTUSDT" }, { name: "PAXG/USDT", sym: "BINANCE:PAXGUSDT" },
+        { name: "WTI OIL", sym: "TVC:USOIL" }, { name: "BRENT", sym: "TVC:UKOIL" },
+        { name: "COPPER", sym: "OANDA:XCUUSD" }, { name: "PLATINUM", sym: "OANDA:XPTUSD" }
+      ],
       FOREX: [
         { name: "EUR/USD", sym: "OANDA:EURUSD" }, { name: "USD/JPY", sym: "OANDA:USDJPY" },
         { name: "GBP/USD", sym: "OANDA:GBPUSD" }, { name: "USD/CHF", sym: "OANDA:USDCHF" },
@@ -71,8 +89,7 @@
       ],
       MACRO_ID: [
         { name: "IHSG", sym: "IDX:COMPOSITE" }, { name: "BBCA", sym: "IDX:BBCA" },
-        { name: "BMRI", sym: "IDX:BMRI" }, { name: "GOLD", sym: "OANDA:XAUUSD" },
-        { name: "OIL", sym: "TVC:USOIL" }, { name: "US10Y", sym: "TVC:US10Y" },
+        { name: "BMRI", sym: "IDX:BMRI" }, { name: "US10Y", sym: "TVC:US10Y" },
         { name: "DXY", sym: "TVC:DXY" }, { name: "USD/IDR", sym: "FX_IDC:USDIDR" }
       ],
       INDICES: [
@@ -117,11 +134,13 @@
       }
     });
 
-    function renderChart(symbol, interval) {
+    function renderChart(symbol, interval, range) {
       currentSymbol = symbol;
       currentInterval = interval;
+      currentRange = range || null;
       document.getElementById("tv_chart").innerHTML = "";
-      new TradingView.widget({
+      
+      const config = {
         autosize: true,
         symbol: symbol,
         interval: interval,
@@ -135,7 +154,13 @@
         allow_symbol_change: true,
         studies: ["MASimple@tv-basicstudies", "RSI@tv-basicstudies"],
         container_id: "tv_chart"
-      });
+      };
+
+      if (currentRange) {
+        config.range = currentRange;
+      }
+
+      new TradingView.widget(config);
     }
 
     function selectCategory(catKey, btnEl) {
@@ -150,29 +175,12 @@
         btn.onclick = function() {
           document.querySelectorAll(".sym-btn").forEach(s => s.classList.remove("active"));
           btn.classList.add("active");
-          renderChart(item.sym, currentInterval);
+          renderChart(item.sym, currentInterval, currentRange);
         };
         symBar.appendChild(btn);
       });
-      renderChart(WATCHLIST[catKey][0].sym, currentInterval);
+      renderChart(WATCHLIST[catKey][0].sym, currentInterval, currentRange);
     }
 
     function changeTF(tf, btnEl) {
-      document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      renderChart(currentSymbol, tf);
-    }
-
-    function searchCustom() {
-      const val = document.getElementById("customSymbol").value.trim().toUpperCase();
-      if (!val) return;
-      document.querySelectorAll(".sym-btn").forEach(s => s.classList.remove("active"));
-      renderChart(val, currentInterval);
-    }
-
-    loadScript(['https://s3.tradingview', '.com/tv.js'].join(''), function() {
-      selectCategory("FOREX", document.querySelector(".cat-btn"));
-    });
-  </script>
-</body>
-</html>
+      document.querySelectorAll(".tf-btn, .rng-btn").forEach(b => b.classList.remove("active"));
