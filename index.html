@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Institutional Live Cross-Asset Terminal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: #0b0e11; color: #eaecef; font-family: -apple-system, BlinkMacSystemFont, sans-serif; height: 100vh; display: flex; flex-direction: column; }
+    .toolbar { display: flex; gap: 6px; padding: 8px; background: #161a1e; overflow-x: auto; border-bottom: 1px solid #2b3139; }
+    .btn { background: #2b3139; color: #eaecef; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .btn.active { background: #fcd535; color: #0b0e11; }
+    #tv_chart { flex: 1; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="toolbar" id="watchlist">
+    <button class="btn active" onclick="loadSymbol('IDX:COMPOSITE', this)">IHSG</button>
+    <button class="btn" onclick="loadSymbol('IDX:BBCA', this)">BBCA</button>
+    <button class="btn" onclick="loadSymbol('OANDA:XAUUSD', this)">GOLD</button>
+    <button class="btn" onclick="loadSymbol('BITSTAMP:BTCUSD', this)">BTC</button>
+    <button class="btn" onclick="loadSymbol('TVC:US10Y', this)">US10Y</button>
+    <button class="btn" onclick="loadSymbol('TVC:DXY', this)">DXY</button>
+    <button class="btn" onclick="loadSymbol('FX_IDC:USDIDR', this)">USD/IDR</button>
+    <button class="btn" onclick="loadSymbol('SP:SPX', this)">S&P 500</button>
+  </div>
+  <div id="tv_chart"></div>
+
+  <script>
+    function loadScript(src, callback) {
+      var s = document.createElement('script');
+      s.src = src;
+      if (callback) s.onload = callback;
+      document.head.appendChild(s);
+    }
+
+    var tgSrc = ['https://telegram', '.org/js/telegram-web-app.js'].join('');
+    loadScript(tgSrc, function() {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      }
+    });
+
+    function renderChart(symbol) {
+      document.getElementById("tv_chart").innerHTML = "";
+      new TradingView.widget({
+        autosize: true,
+        symbol: symbol,
+        interval: "60",
+        timezone: "Asia/Jakarta",
+        theme: "dark",
+        style: "1",
+        locale: "id",
+        toolbar_bg: "#161a1e",
+        enable_publishing: false,
+        hide_side_toolbar: true,
+        allow_symbol_change: true,
+        studies: ["MASimple@tv-basicstudies", "RSI@tv-basicstudies"],
+        container_id: "tv_chart"
+      });
+    }
+
+    function loadSymbol(symbol, el) {
+      document.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      renderChart(symbol);
+    }
+
+    var tvSrc = ['https://s3.tradingview', '.com/tv.js'].join('');
+    loadScript(tvSrc, function() {
+      renderChart("IDX:COMPOSITE");
+    });
+  </script>
+</body>
+</html>
