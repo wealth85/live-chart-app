@@ -3,30 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Institutional Live Cross-Asset Terminal</title>
+  <title>Institutional Multi-Asset Live Terminal</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background-color: #0b0e11; color: #eaecef; font-family: -apple-system, BlinkMacSystemFont, sans-serif; height: 100vh; display: flex; flex-direction: column; }
-    .toolbar { display: flex; gap: 6px; padding: 8px; background: #161a1e; overflow-x: auto; border-bottom: 1px solid #2b3139; }
-    .btn { background: #2b3139; color: #eaecef; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-    .btn.active { background: #fcd535; color: #0b0e11; }
+    body { background-color: #0b0e11; color: #eaecef; font-family: -apple-system, BlinkMacSystemFont, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Baris 1: Pencarian Bebas (All US Stocks, ETF, IDX, dll) & Tab Kategori */
+    .top-bar { display: flex; gap: 6px; padding: 6px 8px; background: #12161c; border-bottom: 1px solid #2b3139; align-items: center; }
+    .search-box { display: flex; flex: 1; background: #1e2329; border-radius: 6px; border: 1px solid #2b3139; overflow: hidden; }
+    .search-box input { width: 100%; background: transparent; border: none; color: #eaecef; padding: 6px 8px; font-size: 12px; outline: none; }
+    .search-box button { background: #fcd535; color: #0b0e11; border: none; padding: 0 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* Baris 2: Tab Kategori Kelas Aset */
+    .cat-bar { display: flex; gap: 4px; padding: 6px 8px; background: #161a1e; overflow-x: auto; border-bottom: 1px solid #2b3139; }
+    .cat-btn { background: transparent; color: #848e9c; border: 1px solid #2b3139; padding: 4px 10px; border-radius: 14px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .cat-btn.active { background: #2b3139; color: #fcd535; border-color: #fcd535; }
+
+    /* Baris 3: Daftar Instrumen per Kategori */
+    .symbol-bar { display: flex; gap: 6px; padding: 6px 8px; background: #0b0e11; overflow-x: auto; border-bottom: 1px solid #2b3139; }
+    .sym-btn { background: #1e2329; color: #eaecef; border: none; padding: 5px 10px; border-radius: 5px; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .sym-btn.active { background: #fcd535; color: #0b0e11; }
+
     #tv_chart { flex: 1; width: 100%; }
   </style>
 </head>
 <body>
-  <div class="toolbar" id="watchlist">
-    <button class="btn active" onclick="loadSymbol('IDX:COMPOSITE', this)">IHSG</button>
-    <button class="btn" onclick="loadSymbol('IDX:BBCA', this)">BBCA</button>
-    <button class="btn" onclick="loadSymbol('OANDA:XAUUSD', this)">GOLD</button>
-    <button class="btn" onclick="loadSymbol('BITSTAMP:BTCUSD', this)">BTC</button>
-    <button class="btn" onclick="loadSymbol('TVC:US10Y', this)">US10Y</button>
-    <button class="btn" onclick="loadSymbol('TVC:DXY', this)">DXY</button>
-    <button class="btn" onclick="loadSymbol('FX_IDC:USDIDR', this)">USD/IDR</button>
-    <button class="btn" onclick="loadSymbol('SP:SPX', this)">S&P 500</button>
+
+  <!-- Baris 1: Pencarian Bebas All US Stocks / ETF / Indo -->
+  <div class="top-bar">
+    <div class="search-box">
+      <input type="text" id="customSymbol" placeholder="Cari Ticker (misal: NVDA, SPY, IDX:BBCA, EURUSD)..." onkeypress="if(event.key==='Enter') searchCustom()" />
+      <button onclick="searchCustom()">CARI</button>
+    </div>
   </div>
+
+  <!-- Baris 2: Pilihan Kategori -->
+  <div class="cat-bar" id="catBar">
+    <button class="cat-btn active" onclick="selectCategory('MACRO_ID', this)">Makro & IDX</button>
+    <button class="cat-btn" onclick="selectCategory('FOREX', this)">Major Pairs</button>
+    <button class="cat-btn" onclick="selectCategory('INDICES', this)">Indices</button>
+    <button class="cat-btn" onclick="selectCategory('CRYPTO', this)">Top 10 Crypto</button>
+    <button class="cat-btn" onclick="selectCategory('ETF', this)">Global ETFs</button>
+    <button class="cat-btn" onclick="selectCategory('US_STOCKS', this)">US Mega-Cap</button>
+  </div>
+
+  <!-- Baris 3: Tombol Ticker Dinamis -->
+  <div class="symbol-bar" id="symbolBar"></div>
+
+  <!-- Area Grafik Utama -->
   <div id="tv_chart"></div>
 
   <script>
+    const WATCHLIST = {
+      MACRO_ID: [
+        { name: "IHSG", sym: "IDX:COMPOSITE" },
+        { name: "BBCA", sym: "IDX:BBCA" },
+        { name: "BMRI", sym: "IDX:BMRI" },
+        { name: "GOLD", sym: "OANDA:XAUUSD" },
+        { name: "OIL (WTI)", sym: "TVC:USOIL" },
+        { name: "US 10Y", sym: "TVC:US10Y" },
+        { name: "DXY", sym: "TVC:DXY" },
+        { name: "USD/IDR", sym: "FX_IDC:USDIDR" }
+      ],
+      FOREX: [
+        { name: "EUR/USD", sym: "FX:EURUSD" },
+        { name: "USD/JPY", sym: "FX:USDJPY" },
+        { name: "GBP/USD", sym: "FX:GBPUSD" },
+        { name: "USD/CHF", sym: "FX:USDCHF" },
+        { name: "AUD/USD", sym: "FX:AUDUSD" },
+        { name: "USD/CAD", sym: "FX:USDCAD" },
+        { name: "NZD/USD", sym: "FX:NZDUSD" }
+      ],
+      INDICES: [
+        { name: "S&P 500", sym: "SP:SPX" },
+        { name: "Nasdaq 100", sym: "NASDAQ:NDX" },
+        { name: "Dow Jones", sym: "DJ:DJI" },
+        { name: "Russell 2000", sym: "TVC:RUT" },
+        { name: "VIX", sym: "TVC:VIX" },
+        { name: "Nikkei 225", sym: "TVC:NI225" },
+        { name: "Hang Seng", sym: "HSI:HSI" },
+        { name: "DAX 40", sym: "XETR:DAX" }
+      ],
+      CRYPTO: [
+        { name: "BTC", sym: "BINANCE:BTCUSDT" },
+        { name: "ETH", sym: "BINANCE:ETHUSDT" },
+        { name: "SOL", sym: "BINANCE:SOLUSDT" },
+        { name: "BNB", sym: "BINANCE:BNBUSDT" },
+        { name: "XRP", sym: "BINANCE:XRPUSDT" },
+        { name: "ADA", sym: "BINANCE:ADAUSDT" },
+        { name: "AVAX", sym: "BINANCE:AVAXUSDT" },
+        { name: "DOGE", sym: "BINANCE:DOGEUSDT" },
+        { name: "LINK", sym: "BINANCE:LINKUSDT" },
+        { name: "TON", sym: "BINANCE:TONUSDT" }
+      ],
+      ETF: [
+        { name: "SPY (S&P500)", sym: "AMEX:SPY" },
+        { name: "QQQ (Tech)", sym: "NASDAQ:QQQ" },
+        { name: "TLT (20Y Bond)", sym: "NASDAQ:TLT" },
+        { name: "GLD (Gold)", sym: "AMEX:GLD" },
+        { name: "HYG (Junk Bond)", sym: "AMEX:HYG" },
+        { name: "IWM (SmallCap)", sym: "AMEX:IWM" },
+        { name: "EEM (Emerging)", sym: "AMEX:EEM" },
+        { name: "IBIT (BTC ETF)", sym: "NASDAQ:IBIT" }
+      ],
+      US_STOCKS: [
+        { name: "NVDA", sym: "NASDAQ:NVDA" },
+        { name: "AAPL", sym: "NASDAQ:AAPL" },
+        { name: "MSFT", sym: "NASDAQ:MSFT" },
+        { name: "AMZN", sym: "NASDAQ:AMZN" },
+        { name: "GOOGL", sym: "NASDAQ:GOOGL" },
+        { name: "META", sym: "NASDAQ:META" },
+        { name: "TSLA", sym: "NASDAQ:TSLA" },
+        { name: "AMD", sym: "NASDAQ:AMD" },
+        { name: "MSTR", sym: "NASDAQ:MSTR" },
+        { name: "COIN", sym: "NASDAQ:COIN" }
+      ]
+    };
+
     function loadScript(src, callback) {
       var s = document.createElement('script');
       s.src = src;
@@ -61,15 +154,38 @@
       });
     }
 
-    function loadSymbol(symbol, el) {
-      document.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
-      el.classList.add("active");
-      renderChart(symbol);
+    function selectCategory(catKey, btnEl) {
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+
+      const symBar = document.getElementById("symbolBar");
+      symBar.innerHTML = "";
+
+      WATCHLIST[catKey].forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.className = "sym-btn" + (index === 0 ? " active" : "");
+        btn.innerText = item.name;
+        btn.onclick = function() {
+          document.querySelectorAll(".sym-btn").forEach(s => s.classList.remove("active"));
+          btn.classList.add("active");
+          renderChart(item.sym);
+        };
+        symBar.appendChild(btn);
+      });
+
+      renderChart(WATCHLIST[catKey][0].sym);
+    }
+
+    function searchCustom() {
+      const val = document.getElementById("customSymbol").value.trim().toUpperCase();
+      if (!val) return;
+      document.querySelectorAll(".sym-btn").forEach(s => s.classList.remove("active"));
+      renderChart(val);
     }
 
     var tvSrc = ['https://s3.tradingview', '.com/tv.js'].join('');
     loadScript(tvSrc, function() {
-      renderChart("IDX:COMPOSITE");
+      selectCategory("MACRO_ID", document.querySelector(".cat-btn"));
     });
   </script>
 </body>
